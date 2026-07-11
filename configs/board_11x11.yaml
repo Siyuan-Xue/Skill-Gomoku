@@ -1,0 +1,6 @@
+# Scaling 占位：11×11 五子连珠（算力充足时切换，不必现在训练）
+# 详见 docs/SCALING.md
+
+board_size: 11
+win_length: 5
+gamma: 0.99
