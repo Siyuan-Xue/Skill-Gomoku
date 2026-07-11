@@ -22,10 +22,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from stable_baselines3 import DQN
 from stable_baselines3.common.monitor import Monitor
 
-from rl_lab.agents.dqn_policy import dqn_masked_action
 from rl_lab.envs.gomoku_env import GomokuEnv
 from rl_lab.game.config import load_config
-from rl_lab.utils.mc_eval import mc_evaluate
 
 
 def make_env(board_size: int, win_length: int, seed: int) -> Monitor:
@@ -40,7 +38,6 @@ def main() -> None:
     parser.add_argument("--timesteps", type=int, default=80000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", type=str, default="models/dqn_3x3")
-    parser.add_argument("--eval-episodes", type=int, default=300)
     parser.add_argument("--tensorboard", type=str, default="", help="如 runs/dqn；空则关闭")
     args = parser.parse_args()
 
@@ -86,20 +83,6 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     model.save(str(out))
     print(f"模型已保存: {out}.zip")
-
-    # 评估：对 Q 向量做 action mask，避免非法子
-    eval_env = GomokuEnv(board_size=cfg.board_size, win_length=cfg.win_length)
-
-    def policy(obs, action_mask):
-        # SB3 DQN 不原生 action mask；推理时对 Q 做 masked argmax
-        return dqn_masked_action(model, obs, action_mask)
-
-    result = mc_evaluate(eval_env, policy, n_episodes=args.eval_episodes, seed=0)
-    print(
-        f"[MC 评估] episodes={result.n_episodes} "
-        f"win={result.win_rate:.1%} loss={result.loss_rate:.1%} "
-        f"draw={result.draw_rate:.1%} mean_return={result.mean_return:.3f}"
-    )
 
 
 if __name__ == "__main__":

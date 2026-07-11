@@ -57,7 +57,7 @@ uv run python scripts/train_dqn.py --config configs/board_11x11.yaml --timesteps
 - [ ] 所有逻辑无硬编码 `3`（动作维、循环、观测维均来自 config）  
 - [ ] `Board._has_k_in_row` 已按任意 K 实现（当前已支持）  
 - [ ] 训练脚本接收 `--config`  
-- [ ] 评估 / play 使用同一 config  
+- [ ] train / play 使用同一 config
 - [ ] 模型文件名与 N、K 对应，避免 3×3 权重误载 11×11  
 
 ## 7. 明确不做（除非另开课题）

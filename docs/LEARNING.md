@@ -1,6 +1,8 @@
 # 教科书概念 ↔ 代码对照
 
-本文把「今日学习内容」锚到本仓库具体位置，便于对照教材阅读。
+本文把学习内容锚到本仓库具体位置，便于对照教材阅读。
+
+本 lab **不含**「蒙特卡洛策略评估」模块。价值学习走 **TD / Q-learning / DQN**（用 TD 目标近似期望），见第 4 节。
 
 ---
 
@@ -17,19 +19,15 @@
 
 ---
 
-## 2. 蒙特卡洛方法
+## 2. 随机性与期望（与 TD 的关系）
 
 | 概念 | 位置 |
 |------|------|
-| 随机变量 | 对手随机落子 → `envs/opponents.py`；ε-greedy 探索 → `agents/masks.py` |
-| 采样估计期望 | `utils/mc_eval.py`：\(\hat{V} \approx \frac{1}{N}\sum_i G_i\) |
-| 与 TD 的区别 | MC **整局结束后**用回报平均做**评估**；Q-learning/DQN 用 **TD 目标逐步更新** |
+| 环境随机性 | 对手随机落子 → `envs/opponents.py` |
+| 策略随机性 | ε-greedy → `agents/masks.py`；DQN 探索在 SB3 内 |
+| 对 \(Q\) 中期望的近似 | **TD 自举**：\(r + \gamma \max_{a'} Q(s',a')\)，见 `TabularQAgent.update` 与 SB3 DQN |
 
-运行：
-
-```powershell
-uv run python scripts/evaluate.py --agent tabular --model models/tabular_q_3x3.pkl --episodes 500
-```
+本仓库未实现「用完整回报 \(G\) 的蒙特卡洛平均去更新 \(Q\)」的 MC 控制算法。
 
 ---
 
@@ -42,7 +40,7 @@ uv run python scripts/evaluate.py --agent tabular --model models/tabular_q_3x3.p
 | 动作 \(A\) | `Discrete(N²)`，编号 `r*N+c` |
 | 转移 \(P\) | 我方落子 + 对手随机落子（`step` 内） |
 | 奖励 \(R\) | 胜 +1 / 负或非法 -1 / 否则 0 |
-| **策略** \(\pi\) | ε-greedy（表格）；DQN 的 ε-greedy 在 SB3 内；评估时 greedy+mask |
+| **策略** \(\pi\) | ε-greedy（表格）；DQN 的 ε-greedy 在 SB3 内；对弈时 greedy+mask |
 | **回报** \(G_t\) | 一局累计奖励；稀疏设定下常等于终局 \(r\) |
 | **折扣回报** | \(\gamma\) 见 `configs/*.yaml` 与 agent/DQN 的 `gamma` |
 | **价值函数** \(Q(s,a)\) | 表格：`TabularQAgent.q`；DQN：网络输出各动作的 Q |
@@ -98,13 +96,12 @@ Q(s,a) \leftarrow Q(s,a) + \alpha \big[ r + \gamma \max_{a'} Q(s',a') \cdot (1-\
 1. `game/board.py` — 规则与状态  
 2. `envs/gomoku_env.py` — MDP  
 3. `agents/tabular_q.py` — TD / Q-learning  
-4. `utils/mc_eval.py` — 蒙特卡洛评估  
-5. `scripts/train_dqn.py` — 函数近似 Q  
-6. `docs/SCALING.md` — 如何放大棋盘  
+4. `scripts/train_dqn.py` — 函数近似 Q  
+5. `docs/SCALING.md` — 如何放大棋盘  
 
 ---
 
 ## 6. 诚实边界
 
 - 对手是随机的 → 学到的是「打随机」的策略，不是人类顶级棋力  
-- 今日课程不覆盖 AlphaZero / MCTS / 自对弈主路径；见 SCALING 后续方向  
+- 课程不覆盖 AlphaZero / MCTS / 自对弈主路径；见 SCALING 后续方向  

@@ -1,8 +1,8 @@
 # rl-lab：3×3 三子连珠强化学习实验
 
-教学向小 lab：在可配置棋盘上学习 **表格 Q-learning** 与 **DQN**，对照今日课程（MDP、回报、价值函数、TD、蒙特卡洛、神经网络近似 Q）。
+教学向小 lab：在可配置棋盘上学习 **表格 Q-learning** 与 **DQN**，对照课程中的 MDP、回报、价值函数、TD、神经网络近似 Q。
 
-**主线是训练与评估**；终端人机 `play.py` 仅作验模型。目标是理解算法映射，不是做出强力五子棋产品。
+**主线是训练**；终端人机 `play.py` 仅作验模型。目标是理解算法映射，不是做出强力五子棋产品。
 
 ## 技术栈（调研结论摘要）
 
@@ -36,12 +36,9 @@ uv run python scripts/train_tabular.py
 
 # 轨 B：SB3 DQN（约数分钟，视 CPU 而定）
 uv run python scripts/train_dqn.py
-
-# 蒙特卡洛评估（采样估计胜率，无 TD 更新）
-uv run python scripts/evaluate.py --agent random
-uv run python scripts/evaluate.py --agent tabular --model models/tabular_q_3x3.pkl
-uv run python scripts/evaluate.py --agent dqn --model models/dqn_3x3.zip
 ```
+
+训练过程中可看日志：表格 Q 的 `avg_return`；DQN 的 `ep_rew_mean` / `loss`（均为训练过程指标，非单独评估模块）。
 
 可选 TensorBoard：
 
@@ -64,22 +61,22 @@ uv run python scripts/play.py --agent dqn --model models/dqn_3x3.zip
 ```text
 configs/           # board_size / win_length（3×3 与 11×11 占位）
 docs/              # LEARNING（教材对照）、SCALING
-scripts/           # train_tabular / train_dqn / evaluate / play
+scripts/           # train_tabular / train_dqn / play
 src/rl_lab/
   game/            # 棋盘规则（无 RL）
   envs/            # Gymnasium 环境 + 随机对手
   agents/          # 表格 Q、mask、DQN 推理辅助
-  utils/           # 蒙特卡洛评估、文本棋盘
-models/            # 训练产出（gitignore 可选）
+  utils/           # 文本棋盘
+models/            # 训练产出
 ```
 
 ## 问题设定（教学简化）
 
 - 学习方为「当前先手视角」；对手为 **随机合法落子**（随机性并入转移 P）
 - 奖励：胜 `+1` / 负或非法 `-1` / 平或中间步 `0`
-- 非法落子在训练中立即终局惩罚；评估与对弈时用 **action mask** 过滤
+- 非法落子在训练中立即终局惩罚；对弈时用 **action mask** 过滤
 
-对随机对手的高胜率 **不等于** 强棋力，只说明学到了该 MDP 下的好策略。
+对随机对手训练回报上升 **不等于** 强棋力，只说明在该 MDP 下 TD/DQN 在学习。
 
 ## 扩展到 11×11
 
